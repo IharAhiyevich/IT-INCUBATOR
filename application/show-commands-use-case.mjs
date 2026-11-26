@@ -2,7 +2,7 @@ import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
 
 export const showCommandsUseCase = {
     commandsText: [
-        "Я умею:",
+        "что я умею:",
         "/start — приветствие",
         "/convert 100 USD EUR — конвертация валюты",
         "/weather Москва — погода в городе",
