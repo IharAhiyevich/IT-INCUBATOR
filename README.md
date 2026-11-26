@@ -8,6 +8,7 @@ Telegram-бот на Hono (webhook) с командами:
 | `/convert 100 USD EUR` | конвертация валюты | [Frankfurter](https://frankfurter.dev) |
 | `/weather Москва` | текущая погода в городе | [Open-Meteo](https://open-meteo.com) |
 | `/joke [категория]` | случайная шутка | [JokeAPI](https://v2.jokeapi.dev) |
+| `/dog` | случайное фото собаки | [Dog CEO](https://dog.ceo/dog-api/) |
 
 ## /joke
 
@@ -23,13 +24,21 @@ Telegram-бот на Hono (webhook) с командами:
 
 ![Диалог с ботом: /joke home (неизвестная категория), Hi (список команд), /joke Any и /joke misc](docs/joke-screenshot.png)
 
+## /dog
+
+- Бот берёт ссылку на случайное фото из Dog CEO (поле `message`) и отправляет именно фото
+  методом Telegram `sendPhoto`: Telegram сам скачивает картинку по ссылке.
+- В подписи — порода, её бот достаёт из ссылки (`.../breeds/hound-afghan/...` → «hound afghan»).
+- Если Dog CEO недоступен (не 2xx, ошибка сети или `status` не `success`) или Telegram не смог отправить фото,
+  бот пишет «Не удалось получить фото собаки, попробуйте позже.»
+
 ## Архитектура
 
 `presentation` → `application` → `adapters`, подробнее в [CLAUDE.md](CLAUDE.md).
 
 ### C4: диаграмма компонентов
 
-Исходник: [docs/c4/03-component.puml](docs/c4/03-component.puml). Компоненты команды `/joke` выделены зелёным.
+Исходник: [docs/c4/03-component.puml](docs/c4/03-component.puml). Компоненты команды `/joke` выделены зелёным, команды `/dog` — фиолетовым.
 
 ![C4-диаграмма компонентов home_bot](docs/c4/03-component.svg)
 

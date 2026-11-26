@@ -3,6 +3,7 @@ import {convertCurrencyUseCase} from "../application/convert-currency-use-case.m
 import {getWeatherUseCase} from "../application/get-weather-use-case.mjs";
 import {showCommandsUseCase} from "../application/show-commands-use-case.mjs";
 import {showJokeUseCase} from "../application/show-joke-use-case.mjs";
+import {showDogUseCase} from "../application/show-dog-use-case.mjs";
 
 // Commands that require arguments. If such a command arrives without them
 // (e.g. the user tapped /weather in the command list), we remember it
@@ -61,6 +62,9 @@ export const telegramMessageRouter = {
                     chatId,
                     category: args[0],
                 });
+
+            case "/dog":
+                return showDogUseCase.execute({chatId});
 
             default:
                 return showCommandsUseCase.execute({chatId});

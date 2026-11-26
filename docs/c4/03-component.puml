@@ -9,8 +9,10 @@ title home_bot — диаграмма компонентов (C4, уровень
 
 AddElementTag("joke", $bgColor="#2e7d32", $borderColor="#1b5e20", $legendText="команда /joke")
 AddRelTag("joke", $textColor="#2e7d32", $lineColor="#2e7d32", $legendText="вызовы для /joke")
+AddElementTag("dog", $bgColor="#6a1b9a", $borderColor="#4a148c", $legendText="команда /dog")
+AddRelTag("dog", $textColor="#6a1b9a", $lineColor="#6a1b9a", $legendText="вызовы для /dog")
 
-Person(user, "Пользователь Telegram", "Пишет боту команды: /start, /convert, /weather, /joke")
+Person(user, "Пользователь Telegram", "Пишет боту команды: /start, /convert, /weather, /joke, /dog")
 System_Ext(telegram, "Telegram Bot API", "api.telegram.org: доставляет апдейты по webhook, отправляет ответы")
 
 Container_Boundary(bot, "home_bot (Node.js 22, Hono)") {
@@ -26,19 +28,22 @@ Container_Boundary(bot, "home_bot (Node.js 22, Hono)") {
         Component(convertUC, "convertCurrencyUseCase", "use case", "Проверяет сумму и коды валют, форматирует результат")
         Component(weatherUC, "getWeatherUseCase", "use case", "Проверяет город, форматирует погоду")
         Component(jokeUC, "showJokeUseCase", "use case", "Проверяет категорию без учёта регистра, форматирует single / twopart", $tags="joke")
+        Component(dogUC, "showDogUseCase", "use case", "Отправляет фото с породой в подписи, при ошибке — текст", $tags="dog")
     }
 
     Boundary(adapters, "adapters", "secondary-адаптеры") {
-        Component(telegramClient, "telegramApiClient", "fetch", "sendMessage, setWebhook")
+        Component(telegramClient, "telegramApiClient", "fetch", "sendMessage, sendPhoto, setWebhook")
         Component(frankfurterClient, "frankfurterApiClient", "fetch", "convert(amount, from, to)")
         Component(weatherClient, "weatherApiClient", "fetch", "getCurrentWeather(city): геокодинг + прогноз")
         Component(jokeClient, "jokeApiClient", "fetch", "getRandomJoke(category) с safe-mode; на не-2xx и error: true бросает ошибку", $tags="joke")
+        Component(dogClient, "dogApiClient", "fetch", "getRandomDog(): {imageUrl, breed}; на не-2xx и status != success бросает ошибку", $tags="dog")
     }
 }
 
 System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev: курсы валют")
 System_Ext(openMeteo, "Open-Meteo API", "Геокодинг и текущая погода")
 System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev: случайные шутки", $tags="joke")
+System_Ext(dogApi, "Dog CEO API", "dog.ceo: случайные фото собак", $tags="dog")
 
 Rel(user, telegram, "Отправляет команды, получает ответы")
 Rel(telegram, httpApp, "Апдейт", "HTTPS POST /telegram/webhook")
@@ -50,21 +55,25 @@ Rel(messageRouter, commandsUC, "неизвестная команда")
 Rel(messageRouter, convertUC, "/convert")
 Rel(messageRouter, weatherUC, "/weather")
 Rel(messageRouter, jokeUC, "/joke [категория]", $tags="joke")
+Rel(messageRouter, dogUC, "/dog", $tags="dog")
 
 Rel(startUC, telegramClient, "sendMessage")
 Rel(commandsUC, telegramClient, "sendMessage")
 Rel(convertUC, telegramClient, "sendMessage")
 Rel(weatherUC, telegramClient, "sendMessage")
 Rel(jokeUC, telegramClient, "sendMessage", $tags="joke")
+Rel(dogUC, telegramClient, "sendPhoto (при ошибке sendMessage)", $tags="dog")
 
 Rel(convertUC, frankfurterClient, "convert")
 Rel(weatherUC, weatherClient, "getCurrentWeather")
 Rel(jokeUC, jokeClient, "getRandomJoke", $tags="joke")
+Rel(dogUC, dogClient, "getRandomDog", $tags="dog")
 
-Rel(telegramClient, telegram, "sendMessage, setWebhook", "HTTPS")
+Rel(telegramClient, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS")
 Rel(frankfurterClient, frankfurter, "GET /v1/latest", "HTTPS")
 Rel(weatherClient, openMeteo, "Геокодинг + прогноз", "HTTPS")
 Rel(jokeClient, jokeApi, "GET /joke/{категория}?safe-mode", "HTTPS", $tags="joke")
+Rel(dogClient, dogApi, "GET /api/breeds/image/random", "HTTPS", $tags="dog")
 
 SHOW_LEGEND()
 @enduml

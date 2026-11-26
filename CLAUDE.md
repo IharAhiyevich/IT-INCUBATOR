@@ -1,4 +1,4 @@
-# Telegram-бот: /start, /convert, /weather, /joke (Hono + webhook)
+# Telegram-бот: /start, /convert, /weather, /joke, /dog (Hono + webhook)
 
 Бот разделён на три слоя. Зависимости идут только сверху вниз:
 `presentation` → `application` → `adapters`.
@@ -22,15 +22,19 @@ Use case'ы — бизнес-логика. Получают простые да�
 - `get-weather-use-case.mjs` — `getWeatherUseCase.execute({chatId, city})`.
 - `show-joke-use-case.mjs` — `showJokeUseCase.execute({chatId, category})`: категория необязательна,
   проверяется по `jokeApiClient.categories` без учёта регистра.
+- `show-dog-use-case.mjs` — `showDogUseCase.execute({chatId})`: фото через `sendPhoto`, порода в подписи;
+  при любой ошибке (Dog CEO или Telegram) — текстовое сообщение.
 - Новая команда = новый use case + строка в `telegramMessageRouter` + строка в `showCommandsUseCase`.
 
 ## adapters/
 Secondary (driven) адаптеры: низкоуровневая работа с внешними API (URL, query, JSON).
-- `telegram-api-client.mjs` — `telegramApiClient`: `sendMessage`, `setWebhook`.
+- `telegram-api-client.mjs` — `telegramApiClient`: `sendMessage`, `sendPhoto` (бросает ошибку, если `ok: false`), `setWebhook`.
 - `frankfurter-api-client.mjs` — `frankfurterApiClient.convert(amount, from, to)` (api.frankfurter.dev).
 - `weather-api-client.mjs` — `weatherApiClient.getCurrentWeather(city)` (Open-Meteo, geocoding + forecast).
 - `joke-api-client.mjs` — `jokeApiClient.getRandomJoke(category)` (v2.jokeapi.dev, `safe-mode`):
   возвращает `{category, type, joke}` или `{category, type, setup, delivery}`; на не-2xx и `error: true` бросает ошибку.
+- `dog-api-client.mjs` — `dogApiClient.getRandomDog()` (dog.ceo): возвращает `{imageUrl, breed}`;
+  на не-2xx и `status !== "success"` бросает ошибку.
 
 ## Секреты
 `TELEGRAM_TOKEN` и `WEBHOOK_SECRET` — в `token.mjs` в корне проекта. Файл в `.gitignore`, не коммитить.

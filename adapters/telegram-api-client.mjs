@@ -11,6 +11,21 @@ export const telegramApiClient = {
         });
     },
 
+    // Telegram downloads the photo from photoUrl itself.
+    // Throws if Telegram could not send it (e.g. the URL is unavailable).
+    async sendPhoto(chatId, photoUrl, caption) {
+        const response = await fetch(`${this.baseUrl}/sendPhoto`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({chat_id: chatId, photo: photoUrl, caption}),
+        });
+        const data = await response.json();
+
+        if (!data.ok) {
+            throw new Error(`sendPhoto: ${data.description}`);
+        }
+    },
+
     async setWebhook(webhookUrl) {
         const response = await fetch(`${this.baseUrl}/setWebhook`, {
             method: "POST",
