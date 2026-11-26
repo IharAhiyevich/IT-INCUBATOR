@@ -21,11 +21,23 @@ Telegram-бот на Hono (webhook) с командами:
 
 ### Скриншот
 
-![Диалог с ботом: /joke и /joke programming](docs/joke-screenshot.png)
+![Диалог с ботом: /joke home (неизвестная категория), Hi (список команд), /joke Any и /joke misc](docs/joke-screenshot.png)
 
 ## Архитектура
 
 `presentation` → `application` → `adapters`, подробнее в [CLAUDE.md](CLAUDE.md).
+
+### C4: диаграмма компонентов
+
+Исходник: [docs/c4/03-component.puml](docs/c4/03-component.puml). Компоненты команды `/joke` выделены зелёным.
+
+![C4-диаграмма компонентов home_bot](docs/c4/03-component.svg)
+
+Перегенерировать SVG (нужна Java, Graphviz не нужен):
+
+```bash
+java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/03-component.puml
+```
 
 ## Запуск
 
