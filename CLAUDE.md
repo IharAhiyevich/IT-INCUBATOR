@@ -1,0 +1,35 @@
+# Telegram-бот: /start, /convert, /weather (Hono + webhook)
+
+Бот разделён на три слоя. Зависимости идут только сверху вниз:
+`presentation` → `application` → `adapters`.
+Фреймворк (Hono) подключается только в `presentation`; `application` и `adapters` от него не зависят.
+
+## presentation/
+Primary (driving) адаптеры: то, что «пинает» приложение (Hono через HTTP).
+- `presentation/http-app.mjs` — `httpApp` (Hono): подключает роутеры через `route`, 404 в `notFound`.
+- `presentation/telegram-webhook-router.mjs` — смонтирован на `/telegram`, адрес `POST /telegram/webhook`:
+  проверяет заголовок `X-Telegram-Bot-Api-Secret-Token` (иначе 401), пропускает апдейты без текста,
+  маппит `update` → `{chatId, text}` и передаёт в `telegramMessageRouter`.
+- `presentation/telegram-message-router.mjs` — `telegramMessageRouter.route({chatId, text})`:
+  разбирает команду и аргументы и вызывает нужный use case. Неизвестная команда → `showCommandsUseCase`.
+- Бизнес-логику сюда не кладём.
+
+## application/
+Use case'ы — бизнес-логика. Получают простые данные, а не «сырой» объект Telegram.
+- `start-use-case.mjs` — `startUseCase`: приветствие + список команд.
+- `show-commands-use-case.mjs` — `showCommandsUseCase`: подсказка со списком команд.
+- `convert-currency-use-case.mjs` — `convertCurrencyUseCase.execute({chatId, amount, from, to})`.
+- `get-weather-use-case.mjs` — `getWeatherUseCase.execute({chatId, city})`.
+- Новая команда = новый use case + строка в `telegramMessageRouter` + строка в `showCommandsUseCase`.
+
+## adapters/
+Secondary (driven) адаптеры: низкоуровневая работа с внешними API (URL, query, JSON).
+- `telegram-api-client.mjs` — `telegramApiClient`: `sendMessage`, `setWebhook`.
+- `frankfurter-api-client.mjs` — `frankfurterApiClient.convert(amount, from, to)` (api.frankfurter.dev).
+- `weather-api-client.mjs` — `weatherApiClient.getCurrentWeather(city)` (Open-Meteo, geocoding + forecast).
+
+## Секреты
+`TELEGRAM_TOKEN` и `WEBHOOK_SECRET` — в `token.mjs` в корне проекта. Файл в `.gitignore`, не коммитить.
+
+## Запуск
+Node 22 (`nvm use`). Сначала `npm run tunnel`, адрес `https://...trycloudflare.com` подставить в `index.mjs`, затем `npm start`.

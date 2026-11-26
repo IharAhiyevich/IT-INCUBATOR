@@ -1,0 +1,14 @@
+import {telegramApiClient} from "../adapters/telegram-api-client.mjs";
+
+export const showCommandsUseCase = {
+    commandsText: [
+        "Я умею:",
+        "/start — приветствие",
+        "/convert 100 USD EUR — конвертация валюты",
+        "/weather Москва — погода в городе",
+    ].join("\n"),
+
+    async execute({chatId}) {
+        await telegramApiClient.sendMessage(chatId, this.commandsText);
+    },
+};
