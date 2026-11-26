@@ -3,15 +3,15 @@ import {convertCurrencyUseCase} from "../application/convert-currency-use-case.m
 import {getWeatherUseCase} from "../application/get-weather-use-case.mjs";
 import {showCommandsUseCase} from "../application/show-commands-use-case.mjs";
 
-// Команды, которые требуют аргументов. Если такая команда пришла без них
-// (например, пользователь нажал на /weather в списке команд), запоминаем её
-// и следующее сообщение без "/" считаем её аргументами.
+// Commands that require arguments. If such a command arrives without them
+// (e.g. the user tapped /weather in the command list), we remember it
+// and treat the next message without "/" as its arguments.
 const COMMANDS_WITH_ARGS = new Set(["/convert", "/weather"]);
 
-// chatId -> команда, ожидающая аргументы. Хранится в памяти процесса.
+// chatId -> command waiting for arguments. Kept in process memory.
 const pendingCommands = new Map();
 
-// Разбирает текст сообщения на команду и аргументы и вызывает нужный use case.
+// Splits the message text into a command and arguments and calls the matching use case.
 // "/convert 100 USD EUR" -> command "/convert", args ["100", "USD", "EUR"]
 export const telegramMessageRouter = {
     async route({chatId, text}) {
@@ -20,7 +20,7 @@ export const telegramMessageRouter = {
         let args;
 
         if (words[0].startsWith("/")) {
-            // В группах команда может прийти как /start@my_bot
+            // In group chats a command may arrive as /start@my_bot
             command = words[0].split("@")[0].toLowerCase();
             args = words.slice(1);
             pendingCommands.delete(chatId);

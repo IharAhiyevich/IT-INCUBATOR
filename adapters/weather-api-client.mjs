@@ -1,5 +1,5 @@
-// Open-Meteo — бесплатный API погоды, ключ не нужен.
-// Сначала находим координаты города (geocoding), потом берём текущую погоду.
+// Open-Meteo is a free weather API, no API key required.
+// First we find the city coordinates (geocoding), then fetch the current weather.
 // https://open-meteo.com
 export const weatherApiClient = {
     geocodingUrl: "https://geocoding-api.open-meteo.com/v1/search",

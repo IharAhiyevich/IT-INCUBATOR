@@ -1,4 +1,4 @@
-// Frankfurter — бесплатный API курсов валют (данные ЕЦБ), ключ не нужен.
+// Frankfurter is a free currency exchange rates API (ECB data), no API key required.
 // https://frankfurter.dev
 export const frankfurterApiClient = {
     baseUrl: "https://api.frankfurter.dev/v1",
