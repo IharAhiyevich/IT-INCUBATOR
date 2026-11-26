@@ -6,6 +6,7 @@ export const showCommandsUseCase = {
         "/start — приветствие",
         "/convert 100 USD EUR — конвертация валюты",
         "/weather Москва — погода в городе",
+        "/joke — случайная шутка (можно с категорией: /joke programming)",
     ].join("\n"),
 
     async execute({chatId}) {

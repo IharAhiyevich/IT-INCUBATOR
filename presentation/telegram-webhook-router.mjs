@@ -12,7 +12,7 @@ telegramWebhookRouter.post("/webhook", async (c) => {
 
     const update = await c.req.json();
 
-    console.log("webhook:", JSON.stringify(update, null, 2));
+    // console.log("webhook:", JSON.stringify(update, null, 2));
 
     // Skip reactions, stickers, voice messages, etc.: we only reply to text
     if (!update.message?.text) return c.json({});

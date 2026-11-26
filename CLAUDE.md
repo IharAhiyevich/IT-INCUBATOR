@@ -1,4 +1,4 @@
-# Telegram-бот: /start, /convert, /weather (Hono + webhook)
+# Telegram-бот: /start, /convert, /weather, /joke (Hono + webhook)
 
 Бот разделён на три слоя. Зависимости идут только сверху вниз:
 `presentation` → `application` → `adapters`.
@@ -20,6 +20,8 @@ Use case'ы — бизнес-логика. Получают простые да�
 - `show-commands-use-case.mjs` — `showCommandsUseCase`: подсказка со списком команд.
 - `convert-currency-use-case.mjs` — `convertCurrencyUseCase.execute({chatId, amount, from, to})`.
 - `get-weather-use-case.mjs` — `getWeatherUseCase.execute({chatId, city})`.
+- `show-joke-use-case.mjs` — `showJokeUseCase.execute({chatId, category})`: категория необязательна,
+  проверяется по `jokeApiClient.categories` без учёта регистра.
 - Новая команда = новый use case + строка в `telegramMessageRouter` + строка в `showCommandsUseCase`.
 
 ## adapters/
@@ -27,6 +29,8 @@ Secondary (driven) адаптеры: низкоуровневая работа �
 - `telegram-api-client.mjs` — `telegramApiClient`: `sendMessage`, `setWebhook`.
 - `frankfurter-api-client.mjs` — `frankfurterApiClient.convert(amount, from, to)` (api.frankfurter.dev).
 - `weather-api-client.mjs` — `weatherApiClient.getCurrentWeather(city)` (Open-Meteo, geocoding + forecast).
+- `joke-api-client.mjs` — `jokeApiClient.getRandomJoke(category)` (v2.jokeapi.dev, `safe-mode`):
+  возвращает `{category, type, joke}` или `{category, type, setup, delivery}`; на не-2xx и `error: true` бросает ошибку.
 
 ## Секреты
 `TELEGRAM_TOKEN` и `WEBHOOK_SECRET` — в `token.mjs` в корне проекта. Файл в `.gitignore`, не коммитить.
