@@ -1,0 +1,30 @@
+@startuml 01-context
+' C4, уровень 1: системный контекст. Бот — одна «коробка», вокруг — люди и внешние системы.
+' SVG: java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/01-context.puml
+' Раскладка smetana встроена в PlantUML, Graphviz ставить не нужно.
+!pragma layout smetana
+!include <C4/C4_Context>
+
+title home_bot — системный контекст (C4, уровень 1)
+
+Person(user, "Пользователь Telegram", "Пишет боту команды: /start, /convert, /weather, /joke, /dog")
+
+System(bot, "home_bot", "Telegram-бот: конвертация валют, погода, шутки, фото собак")
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org: доставляет сообщения пользователя боту и ответы бота пользователю")
+System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev: курсы валют (данные ЕЦБ)")
+System_Ext(openMeteo, "Open-Meteo API", "Геокодинг городов и текущая погода")
+System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev: случайные шутки")
+System_Ext(dogApi, "Dog CEO API", "dog.ceo: случайные фото собак")
+
+Rel(user, telegram, "Отправляет команды, получает ответы", "приложение Telegram")
+Rel(telegram, bot, "Передаёт сообщения", "HTTPS, webhook")
+Rel(bot, telegram, "Отправляет текст и фото, регистрирует webhook", "HTTPS")
+
+Rel(bot, frankfurter, "Конвертирует валюту", "HTTPS/JSON")
+Rel(bot, openMeteo, "Ищет город и погоду", "HTTPS/JSON")
+Rel(bot, jokeApi, "Получает шутку", "HTTPS/JSON")
+Rel(bot, dogApi, "Получает ссылку на фото", "HTTPS/JSON")
+
+SHOW_LEGEND()
+@enduml

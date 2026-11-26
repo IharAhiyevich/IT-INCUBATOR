@@ -36,16 +36,27 @@ Telegram-бот на Hono (webhook) с командами:
 
 `presentation` → `application` → `adapters`, подробнее в [CLAUDE.md](CLAUDE.md).
 
-### C4: диаграмма компонентов
+### C4-диаграммы
 
-Исходник: [docs/c4/03-component.puml](docs/c4/03-component.puml). Компоненты команды `/joke` выделены зелёным, команды `/dog` — фиолетовым.
+Исходники — в [docs/c4](docs/c4), рядом лежат сгенерированные SVG.
 
-![C4-диаграмма компонентов home_bot](docs/c4/03-component.svg)
+**1. Контекст** ([01-context.puml](docs/c4/01-context.puml)): бот как одна система, пользователь и внешние API.
+
+![C4: системный контекст home_bot](docs/c4/01-context.svg)
+
+**2. Контейнеры** ([02-container.puml](docs/c4/02-container.puml)): Cloudflare Tunnel и Node.js-приложение.
+
+![C4: контейнеры home_bot](docs/c4/02-container.svg)
+
+**3. Компоненты** ([03-component.puml](docs/c4/03-component.puml)): слои `presentation` → `application` → `adapters`
+внутри приложения. Компоненты команды `/joke` выделены зелёным, команды `/dog` — фиолетовым.
+
+![C4: компоненты бот-приложения](docs/c4/03-component.svg)
 
 Перегенерировать SVG (нужна Java, Graphviz не нужен):
 
 ```bash
-java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/03-component.puml
+java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/*.puml
 ```
 
 ## Запуск

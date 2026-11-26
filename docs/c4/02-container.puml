@@ -1,0 +1,35 @@
+@startuml 02-container
+' C4, уровень 2: контейнеры — отдельно запускаемые процессы внутри home_bot.
+' SVG: java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/02-container.puml
+' Раскладка smetana встроена в PlantUML, Graphviz ставить не нужно.
+!pragma layout smetana
+!include <C4/C4_Container>
+
+title home_bot — контейнеры (C4, уровень 2)
+
+Person(user, "Пользователь Telegram", "Пишет боту команды")
+
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
+
+System_Boundary(home_bot, "home_bot") {
+    Container(tunnel, "Cloudflare Tunnel", "cloudflared, npm run tunnel", "Даёт публичный HTTPS-адрес *.trycloudflare.com и проксирует запросы на localhost:3111")
+    Container(app, "Бот-приложение", "Node.js 22, Hono, npm start", "Принимает webhook, разбирает команды, ходит во внешние API и отвечает. Секреты — в token.mjs, ожидаемые аргументы команд — в памяти процесса")
+}
+
+System_Ext(frankfurter, "Frankfurter API", "api.frankfurter.dev: курсы валют")
+System_Ext(openMeteo, "Open-Meteo API", "Геокодинг и текущая погода")
+System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev: случайные шутки")
+System_Ext(dogApi, "Dog CEO API", "dog.ceo: случайные фото собак")
+
+Rel(user, telegram, "Отправляет команды, получает ответы", "приложение Telegram")
+Rel(telegram, tunnel, "POST /telegram/webhook (апдейт)", "HTTPS")
+Rel(tunnel, app, "Проксирует запрос", "HTTP, localhost:3111")
+Rel(app, telegram, "sendMessage, sendPhoto, setWebhook", "HTTPS/JSON")
+
+Rel(app, frankfurter, "GET /v1/latest", "HTTPS/JSON")
+Rel(app, openMeteo, "Геокодинг + прогноз", "HTTPS/JSON")
+Rel(app, jokeApi, "GET /joke/{категория}?safe-mode", "HTTPS/JSON")
+Rel(app, dogApi, "GET /api/breeds/image/random", "HTTPS/JSON")
+
+SHOW_LEGEND()
+@enduml

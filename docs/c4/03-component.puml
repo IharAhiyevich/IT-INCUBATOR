@@ -1,30 +1,31 @@
 @startuml 03-component
-' C4, уровень 3: компоненты контейнера home_bot.
-' SVG: java -jar plantuml.jar -tsvg docs/c4/03-component.puml
+' C4, уровень 3: компоненты контейнера «Бот-приложение».
+' SVG: java -jar plantuml.jar -charset UTF-8 -tsvg docs/c4/03-component.puml
 ' Раскладка smetana встроена в PlantUML, Graphviz ставить не нужно.
 !pragma layout smetana
 !include <C4/C4_Component>
 
-title home_bot — диаграмма компонентов (C4, уровень 3)
+title home_bot — компоненты бот-приложения (C4, уровень 3)
 
 AddElementTag("joke", $bgColor="#2e7d32", $borderColor="#1b5e20", $legendText="команда /joke")
 AddRelTag("joke", $textColor="#2e7d32", $lineColor="#2e7d32", $legendText="вызовы для /joke")
 AddElementTag("dog", $bgColor="#6a1b9a", $borderColor="#4a148c", $legendText="команда /dog")
 AddRelTag("dog", $textColor="#6a1b9a", $lineColor="#6a1b9a", $legendText="вызовы для /dog")
 
-Person(user, "Пользователь Telegram", "Пишет боту команды: /start, /convert, /weather, /joke, /dog")
-System_Ext(telegram, "Telegram Bot API", "api.telegram.org: доставляет апдейты по webhook, отправляет ответы")
+System_Ext(telegram, "Telegram Bot API", "api.telegram.org")
 
-Container_Boundary(bot, "home_bot (Node.js 22, Hono)") {
+Container_Boundary(app, "Бот-приложение (Node.js 22, Hono)") {
+    Component(entry, "index.mjs", "@hono/node-server", "Точка входа: запускает HTTP-сервер на :3111 и регистрирует webhook")
+
     Boundary(presentation, "presentation", "primary-адаптеры") {
         Component(httpApp, "httpApp", "Hono", "Подключает роутеры через route, 404 в notFound")
-        Component(webhookRouter, "telegramWebhookRouter", "Hono, POST /telegram/webhook", "Проверяет X-Telegram-Bot-Api-Secret-Token, пропускает апдейты без текста, маппит update в {chatId, text}")
-        Component(messageRouter, "telegramMessageRouter", "JS-модуль", "Разбирает команду и аргументы, вызывает нужный use case")
+        Component(webhookRouter, "telegramWebhookRouter", "Hono, POST /telegram/webhook", "Проверяет X-Telegram-Bot-Api-Secret-Token (иначе 401), пропускает апдейты без текста, маппит update в {chatId, text}")
+        Component(messageRouter, "telegramMessageRouter", "JS-модуль", "Разбирает команду и аргументы, вызывает нужный use case. Помнит команду без аргументов и ждёт их следующим сообщением")
     }
 
     Boundary(application, "application", "use case'ы") {
-        Component(startUC, "startUseCase", "use case", "Приветствие и список команд")
-        Component(commandsUC, "showCommandsUseCase", "use case", "Подсказка со списком команд (неизвестная команда)")
+        Component(startUC, "startUseCase", "use case", "Приветствие, затем список команд")
+        Component(commandsUC, "showCommandsUseCase", "use case", "Список команд")
         Component(convertUC, "convertCurrencyUseCase", "use case", "Проверяет сумму и коды валют, форматирует результат")
         Component(weatherUC, "getWeatherUseCase", "use case", "Проверяет город, форматирует погоду")
         Component(jokeUC, "showJokeUseCase", "use case", "Проверяет категорию без учёта регистра, форматирует single / twopart", $tags="joke")
@@ -45,25 +46,32 @@ System_Ext(openMeteo, "Open-Meteo API", "Геокодинг и текущая п
 System_Ext(jokeApi, "JokeAPI", "v2.jokeapi.dev: случайные шутки", $tags="joke")
 System_Ext(dogApi, "Dog CEO API", "dog.ceo: случайные фото собак", $tags="dog")
 
-Rel(user, telegram, "Отправляет команды, получает ответы")
-Rel(telegram, httpApp, "Апдейт", "HTTPS POST /telegram/webhook")
+' Входящий апдейт
+' Cloudflare Tunnel между Telegram и httpApp показан на уровне контейнеров (02-container)
+Rel(telegram, httpApp, "POST /telegram/webhook", "HTTPS через Cloudflare Tunnel")
+Rel(entry, httpApp, "serve(httpApp.fetch)")
+Rel(entry, telegramClient, "setWebhook при старте")
 Rel(httpApp, webhookRouter, "route('/telegram')")
 Rel(webhookRouter, messageRouter, "route({chatId, text})")
 
+' Маршрутизация команд
 Rel(messageRouter, startUC, "/start")
-Rel(messageRouter, commandsUC, "неизвестная команда")
+Rel(messageRouter, commandsUC, "неизвестная команда или текст без /")
 Rel(messageRouter, convertUC, "/convert")
 Rel(messageRouter, weatherUC, "/weather")
 Rel(messageRouter, jokeUC, "/joke [категория]", $tags="joke")
 Rel(messageRouter, dogUC, "/dog", $tags="dog")
+Rel(startUC, commandsUC, "после приветствия")
 
-Rel(startUC, telegramClient, "sendMessage")
+' Ответы пользователю
 Rel(commandsUC, telegramClient, "sendMessage")
+Rel(startUC, telegramClient, "sendMessage")
 Rel(convertUC, telegramClient, "sendMessage")
 Rel(weatherUC, telegramClient, "sendMessage")
 Rel(jokeUC, telegramClient, "sendMessage", $tags="joke")
 Rel(dogUC, telegramClient, "sendPhoto (при ошибке sendMessage)", $tags="dog")
 
+' Данные из внешних API
 Rel(convertUC, frankfurterClient, "convert")
 Rel(weatherUC, weatherClient, "getCurrentWeather")
 Rel(jokeUC, jokeClient, "getRandomJoke", $tags="joke")
